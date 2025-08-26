@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>トレーニングプログラム記録</title>
   <style>
     body {
@@ -35,7 +35,6 @@
       justify-content: space-between;
       gap: 20px;
       margin-bottom: 20px;
-      flex-wrap: wrap;
     }
 
     .client-info input {
@@ -44,7 +43,6 @@
       font-size: 16px;
       border: 1px solid #ccc;
       border-radius: 6px;
-      min-width: 140px;
     }
 
     .exercise {
@@ -146,38 +144,6 @@
       border: 1px solid #ccc;
       resize: none;
     }
-
-    /* 📱 iPhone用レスポンシブ調整 */
-    @media (max-width: 600px) {
-      body {
-        transform: scale(0.85);   /* 全体を縮小 */
-        transform-origin: top center;
-      }
-
-      h1.title {
-        font-size: 20px;
-        padding: 12px;
-      }
-
-      .client-info input {
-        font-size: 14px;
-        padding: 8px;
-      }
-
-      .exercise {
-        padding: 12px;
-      }
-
-      button {
-        font-size: 12px;
-        padding: 6px 12px;
-      }
-
-      #trainerMemoSection textarea {
-        font-size: 12px;
-        height: 60px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -194,122 +160,184 @@
     </div>
   </div>
 
+  <!-- トレーナー用メモ欄（別タブには出さない） -->
   <div id="trainerMemoSection">
     <strong>トレーナー用メモ欄</strong>
     <textarea id="trainerMemo" placeholder="次回に引き継ぐメモを入力してください"></textarea>
   </div>
 
   <script>
-    // 種目追加
+    const exerciseOptions = {
+      "胸": ["ベンチプレス", "インクラインベンチプレス", "デクラインベンチプレス", "ダンベルプレス", "インクラインダンベルプレス", "デクラインダンベルプレス", "ケーブルクロスオーバー", "プッシュアップ", "ダンベルフライ", "ペックフライ", "チェストプレス", "プルオーバー", "ケーブルフライ", "ディップス"],
+      "肩": ["ショルダープレス", "バーベルショルダープレス", "スミスショルダープレス","サイドレイズ","フロントレイズ", "リアレイズ", "アップライトロウ", "フェイスプル", "リアデルト", "アーノルドプレス", "ダンベルショルダープレス", "ケーブルサイドレイズ", "オーバーヘッドプレス", "リアデルトフライ", "インナーマッスルトレーニング"],
+      "背中": ["ラットプルダウン","チューブローイング", "シーテッドロー", "ベントオーバーロー", "デッドリフト", "チンニング", "ケーブルロー", "ロー・ロー", "ワンハンドダンベルロー", "ダンベルプルオーバー", "ケーブルプルオーバー", "ダンベルロー", "Yレイズ", "アシスト・チン"],
+      "腕": ["アームカール", "トライセプスエクステンション", "ハンマーカール", "プリーチャーカール", "キックバック", "フレンチプレス", "ダンベルカール", "バーベルカール", "ケーブルプレスダウン", "EZバーカール"],
+      "脚": ["スクワット", "レッグプレス", "レッグエクステンション", "レッグカール", "カーフレイズ", "ランジ", "ブルガリアンスクワット", "ルーマニアンデッドリフト", "グルートキック", "スミスマシンスクワット", "45度レッグプレス", "アダクション","ゴブレットスクワット"],
+      "お尻": ["ヒップスラスト", "ヒップリフト","シェル","ヒップアブダクション", "グルートキック", "レッグプレス", "スクワット", "ブルガリアンスクワット", "ルーマニアンデッドリフト","ランジスクワット","ランジ"],
+      "体幹": ["プランク", "クランチ", "レッグレイズ", "サイドプランク", "アブローラー", "サイドベンド"]
+    };
+
     function addExercise() {
-      const exercisesDiv = document.getElementById("exercises");
-      const div = document.createElement("div");
-      div.className = "exercise";
+      const exerciseContainer = document.getElementById('exercises');
+      const exercise = document.createElement('div');
+      exercise.className = 'exercise';
 
-      div.innerHTML = `
-        <select class="bodyPart">
-          <option value="">部位を選択</option>
-          <option value="胸">胸</option>
-          <option value="背中">背中</option>
-          <option value="脚">脚</option>
-          <option value="肩">肩</option>
-          <option value="腕">腕</option>
-          <option value="体幹">体幹</option>
-        </select>
-        <input type="text" class="exerciseName" placeholder="運動内容">
-        <div class="set-group">
-          <input type="number" placeholder="重量(kg)">
-          <input type="number" placeholder="回数">
-        </div>
-        <button onclick="addSet(this)">セットを追加</button>
-        <button class="remove-btn" onclick="removeExercise(this)">削除</button>
-        <br>
-        <textarea class="exerciseMemo" placeholder="備考欄" rows="2" style="width:100%; margin-top:10px;"></textarea>
-      `;
+      const bodyPartSelect = document.createElement('select');
+      bodyPartSelect.className = 'body-part';
+      bodyPartSelect.innerHTML = `<option value="" disabled selected>部位を選択</option>` +
+        Object.keys(exerciseOptions).map(part => `<option value="${part}">${part}</option>`).join('') +
+        `<option value="その他">その他</option>`;
 
-      exercisesDiv.appendChild(div);
-    }
+      const bodyPartInput = document.createElement('input');
+      bodyPartInput.type = 'text';
+      bodyPartInput.placeholder = '自由入力（部位）';
+      bodyPartInput.className = 'body-part-other';
+      bodyPartInput.style.display = 'none';
 
-    // セット追加
-    function addSet(btn) {
-      const parent = btn.parentNode;
-      const setGroup = document.createElement("div");
-      setGroup.className = "set-group";
+      const exerciseSelect = document.createElement('select');
+      exerciseSelect.className = 'exercise-name';
+      exerciseSelect.innerHTML = '<option value="" disabled selected>種目を選択</option>';
+
+      bodyPartSelect.addEventListener('change', () => {
+        const selectedPart = bodyPartSelect.value;
+        if (selectedPart === 'その他') {
+          bodyPartInput.style.display = 'inline-block';
+          exerciseSelect.innerHTML = '<option value="" disabled selected>種目を選択</option>';
+        } else {
+          bodyPartInput.style.display = 'none';
+          const options = exerciseOptions[selectedPart] || [];
+          exerciseSelect.innerHTML = '<option value="" disabled selected>種目を選択</option>' +
+            options.map(name => `<option value="${name}">${name}</option>`).join('');
+        }
+      });
+
+      const setsDiv = document.createElement('div');
+      setsDiv.className = 'sets';
+      const setGroup = document.createElement('div');
+      setGroup.className = 'set-group';
       setGroup.innerHTML = `
-        <input type="number" placeholder="重量(kg)">
-        <input type="number" placeholder="回数">
+        <input type="number" step="0.1" placeholder="重量(kg)">
+        <input type="number" step="1" placeholder="回数">
+        <button class="remove-btn" onclick="removeSet(this)">セット削除</button>
       `;
-      parent.insertBefore(setGroup, btn);
+      setsDiv.appendChild(setGroup);
+
+      const remarks = document.createElement('textarea');
+      remarks.placeholder = '備考';
+      remarks.style.cssText = 'width: 100%; height: 60px; border-radius: 6px; padding: 8px; border: 1px solid #ccc; font-size: 15px;';
+
+      exercise.appendChild(bodyPartSelect);
+      exercise.appendChild(bodyPartInput);
+      exercise.appendChild(exerciseSelect);
+      exercise.appendChild(document.createElement('br'));
+      exercise.appendChild(setsDiv);
+
+      const addSetBtn = document.createElement('button');
+      addSetBtn.textContent = 'セットを追加';
+      addSetBtn.onclick = () => addSet(addSetBtn);
+      exercise.appendChild(addSetBtn);
+
+      const removeExerciseBtn = document.createElement('button');
+      removeExerciseBtn.textContent = '種目削除';
+      removeExerciseBtn.className = 'remove-btn';
+      removeExerciseBtn.onclick = () => removeExercise(removeExerciseBtn);
+      exercise.appendChild(removeExerciseBtn);
+
+      exercise.appendChild(document.createElement('br'));
+      exercise.appendChild(document.createElement('br'));
+      exercise.appendChild(remarks);
+
+      exerciseContainer.appendChild(exercise);
     }
 
-    // 種目削除
-    function removeExercise(btn) {
-      btn.parentNode.remove();
+    function addSet(button) {
+      const setsContainer = button.previousElementSibling;
+      const newSet = document.createElement('div');
+      newSet.className = 'set-group';
+      newSet.innerHTML = `
+        <input type="number" step="0.1" placeholder="重量(kg)">
+        <input type="number" step="1" placeholder="回数">
+        <button class="remove-btn" onclick="removeSet(this)">セット削除</button>
+      `;
+      setsContainer.appendChild(newSet);
     }
 
-    // 表示モード（別タブ）
+    function removeExercise(button) {
+      button.closest('.exercise').remove();
+    }
+
+    function removeSet(button) {
+      button.closest('.set-group').remove();
+    }
+
+    // ✅ 表示モード（メモは出さない）
     document.getElementById('viewModeBtn').addEventListener('click', () => {
       const name = document.getElementById('clientName').value;
       const date = document.getElementById('trainingDate').value;
+      const exercises = document.querySelectorAll('.exercise');
 
       let content = `
         <html>
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-            <title>トレーニングプログラム記録</title>
-            <style>
-              body { font-family: 'Segoe UI','Helvetica Neue',sans-serif; margin:20px; }
-              h1 { font-size:24px; text-align:center; }
-              p { font-size:14px; margin:4px 0; }
-              .exercise { border:1px solid #ccc; border-radius:8px; padding:10px; margin-bottom:10px; background:#f9f9f9; }
-
-              /* 📱 iPhone用縮小調整 */
-              @media (max-width:600px) {
-                body {
-                  transform: scale(0.85);
-                  transform-origin: top center;
-                }
-                h1 { font-size:18px; }
-                p { font-size:12px; }
-              }
-            </style>
-          </head>
-          <body>
-            <h1>トレーニングプログラム記録</h1>
-            <p><strong>クライアント名:</strong> ${name}</p>
-            <p><strong>日付:</strong> ${date}</p>
+        <head>
+          <title>トレーニング記録</title>
+          <style>
+            body { font-family: 'Segoe UI', sans-serif; padding: 40px; background: #fff; color: #111; }
+            h1 { text-align: center; background: linear-gradient(to right, #1a237e, #0d47a1); color: white; padding: 20px; border-radius: 8px; }
+            .client { display: flex; justify-content: space-between; margin: 20px 0; font-size: 18px; }
+            .exercise { border: 1px solid #ccc; padding: 20px; border-radius: 12px; margin-bottom: 20px; background: #f9f9f9; }
+            .set { margin-left: 20px; }
+            .remarks { color: #c62828; font-size: 15px; white-space: pre-wrap; margin-top: 10px; }
+          </style>
+        </head>
+        <body>
+          <h1>トレーニングプログラム記録</h1>
+          <div class="client">
+            <div>クライアント名：${name ? name + ' 様' : ''}</div>
+            <div>日付：${date}</div>
+          </div>
       `;
 
-      const exercises = document.querySelectorAll('.exercise');
-      exercises.forEach((exercise, idx) => {
-        content += `<div class="exercise"><h3>種目${idx + 1}</h3>`;
-        content += `<p><strong>部位:</strong> ${exercise.querySelector('.bodyPart').value}</p>`;
-        content += `<p><strong>運動内容:</strong> ${exercise.querySelector('.exerciseName').value}</p>`;
+      exercises.forEach((ex) => {
+        const part = ex.querySelector('.body-part').value;
+        const partOther = ex.querySelector('.body-part-other');
+        const partName = part === "その他" ? partOther.value : part;
+        const exerciseName = ex.querySelector('.exercise-name').value;
+        const remarks = ex.querySelector('textarea[placeholder="備考"]').value;
+        const sets = ex.querySelectorAll('.set-group');
 
-        const sets = exercise.querySelectorAll('.set-group');
-        sets.forEach((set, sidx) => {
-          const weight = set.querySelectorAll('input[type="number"]')[0].value;
-          const reps = set.querySelectorAll('input[type="number"]')[1].value;
-          content += `<p>セット${sidx + 1}: ${weight}kg × ${reps}回</p>`;
+        content += `<div class="exercise"><strong>${partName}：${exerciseName}</strong><br>`;
+        sets.forEach((s, index) => {
+          const weight = s.querySelector('input[placeholder="重量(kg)"]').value;
+          const reps = s.querySelector('input[placeholder="回数"]').value;
+          content += `<div class="set">セット${index + 1}：${weight}kg × ${reps}回</div>`;
         });
-
-        const memo = exercise.querySelector('.exerciseMemo').value;
-        if (memo) {
-          content += `<p><strong>備考:</strong> ${memo}</p>`;
+        if (remarks) {
+          content += `<div class="remarks">備考：${remarks}</div>`;
         }
-
         content += `</div>`;
       });
 
-      content += `
-          </body>
-        </html>
-      `;
-
+      content += '</body></html>';
       const newWindow = window.open('', '_blank');
       newWindow.document.write(content);
+      newWindow.document.close();
     });
+
+    // メモ保存機能（別タブには出さない）
+    document.getElementById("trainerMemo").addEventListener("input", () => {
+      const name = document.getElementById("clientName").value;
+      if (name) {
+        localStorage.setItem("memo_" + name, document.getElementById("trainerMemo").value);
+      }
+    });
+
+    // クライアント名変更時にメモを読み込み
+    document.getElementById("clientName").addEventListener("input", () => {
+      const name = document.getElementById("clientName").value;
+      document.getElementById("trainerMemo").value = localStorage.getItem("memo_" + name) || "";
+    });
+
+    addExercise();
   </script>
 </body>
 </html>
